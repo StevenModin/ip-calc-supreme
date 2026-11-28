@@ -1,5 +1,7 @@
 # 超级IP地址计算器
 
+**简体中文** · **[English README →](README.en.md)**
+
 **IP Calculator Supreme · 把复杂的地址计算，装进一份 HTML。**
 
 查一个网段、整理一批地址、计算两份清单的交集，或从整个地址池里扣除已占用范围——打开浏览器就能完成。支持 **IPv4 / IPv6、任意地址范围、批量处理与集合表达式**，所有计算都在本地进行。
@@ -172,7 +174,7 @@ npm test        # 计算、交互、翻译与离线产物测试
 npm run build   # 一次生成中英文两个独立 HTML
 ```
 
-构建后 `web/dist/` 仅包含两个发布 HTML。JS/CSS 全部内联，HTML 与资源进一步压缩，不使用运行时解压或 `eval`。模块划分、翻译维护和构建细节见 [Web 开发说明](web/README.md)。
+构建后 `web/dist/` 仅包含两个发布 HTML。JS/CSS 全部内联，HTML 与资源进一步压缩，不使用运行时解压或 `eval`。每个 HTML 均内嵌项目许可证全文与版权声明，便于独立分发。模块划分、翻译维护和构建细节见 [Web 开发说明](web/README.md)。
 
 ### 开发检查
 
@@ -215,3 +217,7 @@ tests/     Python/Web 计算对照测试
 assets/    图标与 README 配图
 docs/      使用说明与开发文档
 ```
+
+## 许可证
+
+Copyright 2026 StevenModin。项目采用 [Apache License 2.0](LICENSE)，版权声明见 [NOTICE](NOTICE)。第三方依赖保留各自的许可证。

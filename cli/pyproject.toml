@@ -3,6 +3,7 @@ name = "ip-calc"
 version = "0.1.0"
 description = "超级IP地址计算器：IPv4/IPv6 单条与批量网络计算、集合运算和离线 HTML 版"
 readme = "README.md"
+license = "Apache-2.0"
 authors = [
     { name = "StevenModin", email = "13215204+stevenmodin@user.noreply.gitee.com" }
 ]

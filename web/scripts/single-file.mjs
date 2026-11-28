@@ -1,6 +1,7 @@
 /** Compress and validate the inlined release after vite-plugin-singlefile; used by Vite+ builds. */
 import { minify } from 'html-minifier-terser';
 import { Script } from 'node:vm';
+import { readFile } from 'node:fs/promises';
 
 export function compressSingleFile(locale = 'zh-CN') {
   return {
@@ -39,6 +40,13 @@ export function compressSingleFile(locale = 'zh-CN') {
         });
         const script = html.match(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/i);
         new Script(script[1]);
+        // Keep the full license in each standalone release, after comment stripping.
+        const license = await readFile(new URL('../../LICENSE', import.meta.url), 'utf8');
+        const notice = await readFile(new URL('../../NOTICE', import.meta.url), 'utf8');
+        html = html.replace(
+          /<!doctype html>/i,
+          (doctype) => `${doctype}\n<!--\n${notice.trim()}\n\n${license.trim()}\n-->`,
+        );
         page.source = html;
         const filename = `ip-calc.${locale}.html`;
         page.fileName = filename;

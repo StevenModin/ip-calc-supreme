@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="400" viewBox="0 0 1200 400" role="img" aria-labelledby="title desc">
+  <title id="title">One HTML file. Three address workspaces.</title>
+  <desc id="desc">Split ranges, compare address lists, and reuse named sets. All calculations run locally.</desc>
+  <rect width="1200" height="400" rx="20" fill="#102d34"/>
+  <g font-family="Segoe UI,Microsoft YaHei,PingFang SC,sans-serif">
+    <text x="40" y="53" fill="#68ded0" font-size="15" font-weight="700" letter-spacing="2">IP CALCULATOR SUPREME</text>
+    <text x="40" y="100" fill="#fff" font-size="32" font-weight="700">From one address to your entire IP workflow.</text>
+    <text x="40" y="132" fill="#b8cdd1" font-size="17">One file · English / Chinese · Works offline · Your data stays local</text>
+    <g transform="translate(40 165)">
+      <rect width="356" height="194" rx="12" fill="#fff"/>
+      <text x="22" y="35" fill="#087d83" font-size="14" font-weight="700">01 / SINGLE QUERY</text>
+      <text x="22" y="70" fill="#15343c" font-size="21" font-weight="700">Any range. Exact CIDRs.</text>
+      <g font-family="Consolas,monospace" font-size="17" fill="#294b54">
+        <text x="22" y="107">10.1.1.2-10.1.1.5</text>
+        <text x="22" y="142">→ 10.1.1.2/31</text>
+        <text x="42" y="168">10.1.1.4/31</text>
+      </g>
+    </g>
+    <g transform="translate(422 165)">
+      <rect width="356" height="194" rx="12" fill="#fff"/>
+      <text x="22" y="35" fill="#087d83" font-size="14" font-weight="700">02 / BATCH PROCESSING</text>
+      <text x="22" y="70" fill="#15343c" font-size="21" font-weight="700">Paste a list. Take results away.</text>
+      <text x="22" y="108" fill="#294b54" font-size="16">Query / Union / Intersect / Difference</text>
+      <rect x="22" y="132" width="312" height="39" rx="6" fill="#e8f5f3"/>
+      <text x="178" y="157" fill="#087d83" font-size="16" text-anchor="middle">Import TXT → Calculate → Export CSV</text>
+    </g>
+    <g transform="translate(804 165)">
+      <rect width="356" height="194" rx="12" fill="#fff"/>
+      <text x="22" y="35" fill="#087d83" font-size="14" font-weight="700">03 / SET EXPRESSIONS</text>
+      <text x="22" y="70" fill="#15343c" font-size="21" font-weight="700">Name your sets. Reuse them.</text>
+      <text x="22" y="112" fill="#294b54" font-size="17" font-family="Consolas,monospace">(office v vpn) - blocked</text>
+      <text x="22" y="159" fill="#087d83" font-size="15">Merge office + VPN. Exclude blocked IPs.</text>
+    </g>
+  </g>
+</svg>

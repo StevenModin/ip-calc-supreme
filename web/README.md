@@ -81,3 +81,7 @@ npm run build
 仓库 Pages 的发布源设为 GitHub Actions。默认分支的推送或手动触发在检查通过后，复用 `ip-calc-web` 构建 artifact 部署 Pages。部署暂存目录额外复制中文产物为 `index.html`，作为站点默认入口；`web/dist/` 和 Release 附件仍仅有两个语言文件。其他分支、PR 和版本标签不会部署 Pages。
 
 在线版提供与离线版相同的功能，首次加载页面需要网络，计算在浏览器内进行。未实现离线缓存，断网使用请下载 Release HTML。
+
+## 许可证
+
+项目采用 [Apache-2.0](../LICENSE)，声明见 [NOTICE](../NOTICE)。构建在压缩完成后将两份文件全文写入每个 HTML 注释，保证独立分发时保留许可证。Release 附件仍为两个 HTML，无需额外文件。

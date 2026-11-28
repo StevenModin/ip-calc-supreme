@@ -14,6 +14,10 @@ for (const locale of ['zh-CN', 'en'])
       [`ip-calc.${locale}.html`],
     );
     const html = String(output.output[0].source);
+    const license = await readFile(new URL('../../LICENSE', import.meta.url), 'utf8');
+    const notice = await readFile(new URL('../../NOTICE', import.meta.url), 'utf8');
+    assert.ok(html.includes(license.trim()), 'Standalone HTML must include the full license');
+    assert.ok(html.includes(notice.trim()), 'Standalone HTML must include the copyright notice');
     const template = await readFile(new URL('../index.html', import.meta.url), 'utf8');
     const requests = [],
       errors = [];
