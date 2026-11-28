@@ -2,9 +2,11 @@
 
 **English** · **[简体中文](README.md)**
 
-**A complete IP address workspace. In a single HTML file.**
+**One address list. Mixed formats. Ready to calculate.**
 
-Look up a subnet, clean up an address list, compare two inventories, or subtract allocated ranges from an address pool. IP Calculator Supreme brings **IPv4 / IPv6, arbitrary address ranges, batch processing, and set expressions** to your browser. All calculations run locally.
+A complete IP address workspace, in a single HTML file.
+
+Paste IPs, CIDRs, netmasks, wildcard masks, and address ranges into the same list. **Mix IPv4 and IPv6, then query, merge, intersect, or subtract directly.** No need to convert every entry to CIDR or separate address families first. IP Calculator Supreme handles the calculations locally in your browser.
 
 **Works offline · No installation · Your address data stays local · English / 中文**
 
@@ -50,9 +52,29 @@ The app gives you two distinct answers:
 
 That distinction matters when reviewing access rules or checking subnet boundaries. Click a covering or contained CIDR in the results to query it, then return to your previous query.
 
-### Work through a whole list at once
+### Mixed input, without the cleanup step
 
-Paste one entry per line or import a TXT file:
+Real address lists do not always arrive in one format. Some entries are individual IPs, others use CIDR, masks, or start–end ranges. **The formats accepted by single queries also work in batch processing, mixed together in the same list.**
+
+Paste this entire example into **Batch processing**, then select **Query each** or **Union**:
+
+```text
+# IPs, CIDRs, masks, wildcard masks, full ranges, and shorthand ranges
+10.1.1.1
+10.1.2.0/24
+10.1.3.1 255.255.255.0
+10.1.4.1 0.0.0.255 inv
+10.1.5.2-10.1.5.12
+10.1.6.2-12
+2001:db8::/64
+2001:db8::1-2001:db8::ffff
+```
+
+Use one entry per line. Blank lines and `#` comments are supported. IPv4 and IPv6 can coexist in the same list and are calculated separately. The A/B inputs for intersection and difference, and address lists for named sets, accept the same formats.
+
+**Spend less time preparing the input.** Queries preserve order and duplicates and report invalid rows. Set operations merge and compare address coverage, so you do not need to deduplicate the list first.
+
+Paste your mixed-format list or import it as TXT. Use the same input workflow for all four operations:
 
 | Operation | Use it to… |
 | --- | --- |
@@ -61,7 +83,7 @@ Paste one entry per line or import a TXT file:
 | Intersection | Find addresses shared by two lists |
 | Difference | Subtract one list from another to find the remaining addresses |
 
-Mix IPv4 and IPv6 in the same list; each family is calculated separately. Invalid input includes a line number and reason. Batch difference asks for confirmation before skipping invalid entries.
+Invalid input includes a line number and reason. Batch difference asks for confirmation before skipping invalid entries.
 
 > Batch difference normally calculates A − B. If A is a nonempty proper subset of B, it automatically calculates B − A and reports the actual direction. Use a set expression when you need a fixed subtraction direction.
 

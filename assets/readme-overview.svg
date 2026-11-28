@@ -19,8 +19,8 @@
     <g transform="translate(422 165)">
       <rect width="356" height="194" rx="12" fill="#fff"/>
       <text x="22" y="35" fill="#087d83" font-size="14" font-weight="700">02 / 批量处理</text>
-      <text x="22" y="70" fill="#15343c" font-size="21" font-weight="700">清单粘进来，结果带出去</text>
-      <text x="22" y="108" fill="#294b54" font-size="18">逐条查询 / 并集 / 交集 / 差集</text>
+      <text x="22" y="70" fill="#15343c" font-size="21" font-weight="700">多种格式混着贴，直接算</text>
+      <text x="22" y="108" fill="#294b54" font-size="18">IP / CIDR / 掩码 / 范围 · IPv4 + IPv6</text>
       <rect x="22" y="132" width="312" height="39" rx="6" fill="#e8f5f3"/>
       <text x="178" y="157" fill="#087d83" font-size="16" text-anchor="middle">TXT 导入 → 计算 → CSV 导出</text>
     </g>

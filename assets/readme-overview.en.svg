@@ -19,8 +19,8 @@
     <g transform="translate(422 165)">
       <rect width="356" height="194" rx="12" fill="#fff"/>
       <text x="22" y="35" fill="#087d83" font-size="14" font-weight="700">02 / BATCH PROCESSING</text>
-      <text x="22" y="70" fill="#15343c" font-size="21" font-weight="700">Paste a list. Take results away.</text>
-      <text x="22" y="108" fill="#294b54" font-size="16">Query / Union / Intersect / Difference</text>
+      <text x="22" y="70" fill="#15343c" font-size="21" font-weight="700">Mixed formats. One list.</text>
+      <text x="22" y="108" fill="#294b54" font-size="16">IP / CIDR / Masks / Ranges · IPv4 + IPv6</text>
       <rect x="22" y="132" width="312" height="39" rx="6" fill="#e8f5f3"/>
       <text x="178" y="157" fill="#087d83" font-size="16" text-anchor="middle">Import TXT → Calculate → Export CSV</text>
     </g>
