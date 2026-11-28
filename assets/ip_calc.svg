@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" fill="none">
+  <title>net_calc 网络计算器</title>
+  <desc>圆角计算器的九个按键作为网络节点，五条无交叉连线构成简洁拓扑。</desc>
+  <defs>
+    <linearGradient id="case" x1="52" y1="16" x2="200" y2="240" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#233C59"/>
+      <stop offset="1" stop-color="#101D30"/>
+    </linearGradient>
+    <linearGradient id="screen" x1="64" y1="40" x2="192" y2="88" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C9F6E9"/>
+      <stop offset="1" stop-color="#8DE5D5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 一个完整的计算器外壳；所有节点与连线都留在面板内部。 -->
+  <rect x="42" y="16" width="172" height="224" rx="28" fill="url(#case)"/>
+  <rect x="43" y="17" width="170" height="222" rx="27" stroke="#44617D" stroke-width="2"/>
+  <rect x="60" y="36" width="136" height="56" rx="13" fill="#0B1626"/>
+  <rect x="64" y="40" width="128" height="48" rx="10" fill="url(#screen)"/>
+  <!-- 显示屏使用抽象状态条，避免文字缩小后无法辨认。 -->
+  <rect x="78" y="56" width="34" height="7" rx="3.5" fill="#247E78"/>
+  <rect x="78" y="69" width="54" height="5" rx="2.5" fill="#247E78" opacity=".4"/>
+  <path d="M160 55L151 73M169 73H179" stroke="#247E78" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- 连线置于按键下方，仅连接五组相邻节点，无斜线与交叉。 -->
+  <path d="M84 120H172M128 120V200M84 160H128"
+        stroke="#51C9CF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- 九宫格保留计算器辨识度，中心按键强调拓扑汇聚节点。 -->
+  <g fill="#E3EDF5">
+    <rect x="70" y="106" width="28" height="28" rx="8"/>
+    <rect x="114" y="106" width="28" height="28" rx="8"/>
+    <rect x="158" y="106" width="28" height="28" rx="8"/>
+    <rect x="70" y="146" width="28" height="28" rx="8"/>
+    <rect x="114" y="186" width="28" height="28" rx="8"/>
+  </g>
+  <rect x="114" y="146" width="28" height="28" rx="8" fill="#51C9CF"/>
+  <g fill="#819AB0">
+    <rect x="158" y="146" width="28" height="28" rx="8"/>
+    <rect x="70" y="186" width="28" height="28" rx="8"/>
+  </g>
+  <rect x="158" y="186" width="28" height="28" rx="8" fill="#F2B35F"/>
+</svg>

@@ -1,0 +1,30 @@
+[project]
+name = "ip-calc"
+version = "0.1.0"
+description = "超级IP地址计算器：IPv4/IPv6 单条与批量网络计算、集合运算和离线 HTML 版"
+readme = "README.md"
+authors = [
+    { name = "StevenModin", email = "13215204+stevenmodin@user.noreply.gitee.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "prompt-toolkit>=3.0.52",
+]
+
+[project.scripts]
+ip-calc = "ip_calc.calc:main"
+
+[dependency-groups]
+dev = [
+    "pyinstaller>=6.21.0",
+    "ruff>=0.15.20",
+    "ty>=0.0.56",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.10,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
