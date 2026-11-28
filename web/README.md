@@ -21,6 +21,8 @@ npm run dev
 index.html            完整页面结构
 src/styles.css        全部样式，保留一个文件
 src/main.js           页面初始化
+src/i18n.js           翻译查找、模板插值与静态页面本地化
+src/locales/          集中维护翻译（中文原文为键，英文为值）
 src/ip.js             地址解析、格式化、CIDR 和区间算法
 src/operations.js     批量输入、集合运算、表达式和补全匹配
 src/csv.js            CSV 导入、序列化和安全转义
@@ -52,15 +54,30 @@ Python/Web 的随机计算对照测试位于仓库根目录 `tests/`，运行方
 npm run build
 ```
 
-产物仅为 `dist/index.html`，可直接双击打开并复制给其他用户。
+产物仅为 `dist/ip-calc.zh-CN.html` 和 `dist/ip-calc.en.html`，可直接双击打开并复制给其他用户。
 也可从仓库根目录运行 `./web/build_release.ps1`，调用同一个构建命令。
 
-构建流程：Vite+ 打包模块、压缩 JS/CSS → `vite-plugin-singlefile` 内联资源 → HTML/CSS/JS 深度压缩 → 验证只有一个 HTML 和一个可执行内联脚本。
+一次构建依次生成中文和英文，每次只引入该语言字典；第一轮清理旧产物，第二轮保留中文文件。英文开发预览可运行 `npm run dev -- --mode en`（默认中文）。
+
+内部结果字段和 CSV 表头始终使用原有中文协议，包括 `起始IP`、`终止IP`、`说明`；页面列标题单独翻译。CSV 说明、汇总和错误文本随语言变化，地址及表头保持兼容，两种语言导出的 CSV 均可互相导入并与 Python 互通。表达式名称与 `v`、`^`、`-` 运算符不翻译。新增界面文字时使用 `t()` 或带插值的标记模板，并在 `src/locales/en.js` 添加对应翻译；完整性测试检查静态 HTML、消息和插值占位符。
+
+构建流程：Vite+ 打包模块、压缩 JS/CSS → `vite-plugin-singlefile` 内联资源 → HTML/CSS/JS 深度压缩 → 逐语言验证只有一个 HTML 和一个可执行内联脚本，最后仅保留两个发布文件。
 构建目标为支持 `BigInt` 的 ES2022 现代浏览器，不输出源码映射；不使用运行时解压或 `eval`。
 升级 Vite+ 时，同步更新 `package.json` 中的 Vite 核心别名和 Vitest override，保持与该版本内置工具一致。
 
 ## GitHub 自动化
 
 [Web workflow](../.github/workflows/web.yml) 在相关推送和 PR 中执行检查、Web 测试、跨版本对照测试及构建，随后上传 `ip-calc-web` artifact。
-推送 `web-v*` 版本标签（例如 `web-v0.1.0`）会在检查通过后创建 GitHub Release，并附加 `index.html`。
+推送 `web-v*` 版本标签（例如 `web-v0.1.0`）会在检查通过后创建 GitHub Release，并仅附加两个语言版本的 HTML。
 也可在 Actions 页面手动触发构建；本地无需提交 `dist/` 或 `node_modules/`。
+
+发布操作：先运行 `npm run check`、`npm test`、`npm run build` 和根目录的 Python/Web 对照测试，审核并提交源码与 workflow 后，再运行 `git tag web-v0.1.0`、`git push origin web-v0.1.0`（替换成实际版本）。标签 CI 全部通过后创建 Release，仅上传两个 HTML，不构建或上传 CLI EXE、wheel。GitHub 自动提供的源码压缩包保留。手动触发默认分支的 workflow 会构建并部署 Pages，不创建 Release。
+
+## GitHub Pages 在线体验
+
+- 中文：https://stevenmodin.github.io/ip-calc-supreme/
+- 英文：https://stevenmodin.github.io/ip-calc-supreme/ip-calc.en.html
+
+仓库 Pages 的发布源设为 GitHub Actions。默认分支的推送或手动触发在检查通过后，复用 `ip-calc-web` 构建 artifact 部署 Pages。部署暂存目录额外复制中文产物为 `index.html`，作为站点默认入口；`web/dist/` 和 Release 附件仍仅有两个语言文件。其他分支、PR 和版本标签不会部署 Pages。
+
+在线版提供与离线版相同的功能，首次加载页面需要网络，计算在浏览器内进行。未实现离线缓存，断网使用请下载 Release HTML。

@@ -1,4 +1,6 @@
+import { t } from './i18n.js';
 // 所有地址都用 BigInt 闭区间表示，集合运算只移动区间端点，不枚举 IP。
+// 稳定的内部字段和 CSV 协议；页面标题通过 t(field) 显示，不能翻译这些键。
 const FIELDS = [
   '地址族',
   'CIDR',
@@ -23,29 +25,29 @@ function ipv4(s) {
     p.length !== 4 ||
     p.some((x) => !/^\d{1,3}$/.test(x) || (x.length > 1 && x[0] === '0') || +x > 255)
   )
-    throw Error('IPv4 地址无效：' + s);
+    throw Error(t('IPv4 地址无效：') + s);
   return p.reduce((n, x) => (n << 8n) + BigInt(x), 0n);
 }
 function ipv6(s) {
-  if (s.includes('%')) throw Error('不支持 IPv6 zone ID');
+  if (s.includes('%')) throw Error(t('不支持 IPv6 zone ID'));
   if (s.includes('.')) {
     const i = s.lastIndexOf(':');
-    if (i < 0) throw Error('IPv6 地址无效');
+    if (i < 0) throw Error(t('IPv6 地址无效'));
     const v = ipv4(s.slice(i + 1));
     s = s.slice(0, i + 1) + (v >> 16n).toString(16) + ':' + (v & 65535n).toString(16);
   }
-  if ((s.match(/::/g) || []).length > 1) throw Error('IPv6 地址无效');
+  if ((s.match(/::/g) || []).length > 1) throw Error(t('IPv6 地址无效'));
   const compressed = s.includes('::');
   let parts;
   if (compressed) {
     const [a, b] = s.split('::');
     const left = a ? a.split(':') : [],
       right = b ? b.split(':') : [];
-    if (left.length + right.length >= 8) throw Error('IPv6 地址无效');
+    if (left.length + right.length >= 8) throw Error(t('IPv6 地址无效'));
     parts = [...left, ...Array(8 - left.length - right.length).fill('0'), ...right];
   } else parts = s.split(':');
   if (parts.length !== 8 || parts.some((x) => !/^[0-9a-fA-F]{1,4}$/.test(x)))
-    throw Error('IPv6 地址无效');
+    throw Error(t('IPv6 地址无效'));
   return parts.reduce((n, x) => (n << 16n) + BigInt('0x' + x), 0n);
 }
 function address(s) {
@@ -105,47 +107,48 @@ function network(n, v, p) {
 }
 function parse(text) {
   text = text.trim();
-  if (!text) throw Error('请输入地址');
-  if (text.includes('%')) throw Error('不支持 IPv6 zone ID');
+  if (!text) throw Error(t('请输入地址'));
+  if (text.includes('%')) throw Error(t('不支持 IPv6 zone ID'));
   if (text.includes('-')) {
     const p = text.split('-');
-    if (p.length !== 2 || !p[0].trim() || !p[1].trim()) throw Error('地址范围须包含两个端点');
+    if (p.length !== 2 || !p[0].trim() || !p[1].trim()) throw Error(t('地址范围须包含两个端点'));
     let left = p[0].trim(),
       right = p[1].trim();
     if (!left.includes(':') && /^\d+$/.test(right))
       right = left.slice(0, left.lastIndexOf('.') + 1) + right;
     const a = address(left),
       b = address(right);
-    if (a.v !== b.v) throw Error('范围两端必须属于同一地址族');
-    if (a.n > b.n) throw Error('起始地址不能大于结束地址');
+    if (a.v !== b.v) throw Error(t('范围两端必须属于同一地址族'));
+    if (a.n > b.n) throw Error(t('起始地址不能大于结束地址'));
     return { v: a.v, start: a.n, end: b.n, range: true };
   }
   const parts = text.split(/\s+/);
-  if (parts.length > 3) throw Error('输入格式无效');
+  if (parts.length > 3) throw Error(t('输入格式无效'));
   let a, prefix;
   if (parts.length > 1) {
     a = address(parts[0]);
-    if (a.v !== 4) throw Error('掩码仅支持 IPv4');
-    if (parts.length === 3 && !/^(i|inv)$/i.test(parts[2])) throw Error('第三部分只支持 inv 或 i');
+    if (a.v !== 4) throw Error(t('掩码仅支持 IPv4'));
+    if (parts.length === 3 && !/^(i|inv)$/i.test(parts[2]))
+      throw Error(t('第三部分只支持 inv 或 i'));
     let mask = ipv4(parts[1]);
     if (parts.length === 3) mask ^= 0xffffffffn;
     const host = mask ^ 0xffffffffn;
-    if ((host & (host + 1n)) !== 0n) throw Error('掩码不连续或方向写反');
+    if ((host & (host + 1n)) !== 0n) throw Error(t('掩码不连续或方向写反'));
     prefix = 32 - bitLength(host);
   } else {
     const pair = parts[0].split('/');
-    if (pair.length > 2) throw Error('CIDR 格式无效');
+    if (pair.length > 2) throw Error(t('CIDR 格式无效'));
     a = address(pair[0]);
     const bits = a.v === 4 ? 32 : 128;
     if (pair.length === 1) prefix = bits;
     else if (a.v === 4 && pair[1].includes('.')) {
       const host = ipv4(pair[1]) ^ 0xffffffffn;
-      if ((host & (host + 1n)) !== 0n) throw Error('掩码不连续或方向写反');
+      if ((host & (host + 1n)) !== 0n) throw Error(t('掩码不连续或方向写反'));
       prefix = 32 - bitLength(host);
     } else {
-      if (!/^\d+$/.test(pair[1])) throw Error('前缀长度无效');
+      if (!/^\d+$/.test(pair[1])) throw Error(t('前缀长度无效'));
       prefix = Number(pair[1]);
-      if (prefix > bits) throw Error('前缀长度超出范围');
+      if (prefix > bits) throw Error(t('前缀长度超出范围'));
     }
   }
   return network(a.n, a.v, prefix);

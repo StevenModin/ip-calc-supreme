@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { FIELDS } from './ip.js';
 import { serialize, exportRows } from './csv.js';
 
@@ -82,7 +83,7 @@ export function createResults(section) {
       '包含的CIDR网段',
     ]);
     return FIELDS.map((name) => {
-      const headerWidth = Math.ceil(ctx.measureText(name).width) + 29;
+      const headerWidth = Math.ceil(ctx.measureText(t(name)).width) + 29;
       return name === '说明'
         ? 260
         : ipFields.has(name)
@@ -113,20 +114,20 @@ export function createResults(section) {
     }
     FIELDS.forEach((name, i) => {
       const th = element('th'),
-        button = element('button', name, 'column-select'),
+        button = element('button', t(name), 'column-select'),
         handle = element('span', undefined, 'column-resizer');
       button.type = 'button';
       button.setAttribute('aria-pressed', 'false');
-      button.title = '点击选择或取消选择此列';
+      button.title = t('点击选择或取消选择此列');
       button.addEventListener('click', () => onSelect(i));
       handle.tabIndex = 0;
       handle.setAttribute('role', 'separator');
       handle.setAttribute('aria-orientation', 'vertical');
-      handle.setAttribute('aria-label', `调整${name}列宽，使用左右方向键`);
+      handle.setAttribute('aria-label', t`调整${t(name)}列宽，使用左右方向键`);
       handle.setAttribute('aria-valuemin', '40');
       handle.setAttribute('aria-valuemax', '10000');
       handle.setAttribute('aria-valuenow', String(widths[i]));
-      handle.title = '拖动调整列宽；双击恢复默认宽度';
+      handle.title = t('拖动调整列宽；双击恢复默认宽度');
       let drag = null;
       handle.addEventListener('pointerdown', (e) => {
         if (e.button !== 0) return;
@@ -175,7 +176,7 @@ export function createResults(section) {
     root.replaceChildren();
     root.className = '';
     const summaryBox = element('div', undefined, 'result-summary');
-    summaryBox.append(element('h4', '运行汇总'));
+    summaryBox.append(element('h4', t('运行汇总')));
     for (const part of summaryText.split(/\n|；/).filter(Boolean))
       summaryBox.append(summaryItem(part));
     root.append(summaryBox);
@@ -199,8 +200,8 @@ export function createResults(section) {
       message(
         section + '-message',
         selected.size
-          ? `已选中 ${selected.size} 列，可按 Ctrl+C 或点击复制选中列。`
-          : '已取消所有列的选择。',
+          ? t`已选中 ${selected.size} 列，可按 Ctrl+C 或点击复制选中列。`
+          : t('已取消所有列的选择。'),
         true,
       );
     }
@@ -228,21 +229,21 @@ export function createResults(section) {
       const fields = FIELDS.filter((_, i) => selected.has(i));
       e.clipboardData.setData('text/plain', serialize(result.rows, '\t', fields));
       e.preventDefault();
-      message(section + '-message', `已复制 ${fields.length} 列。`, true);
+      message(section + '-message', t`已复制 ${fields.length} 列。`, true);
     });
-    if (!rows.length) root.append(element('p', '没有结果记录。', 'empty'));
+    if (!rows.length) root.append(element('p', t('没有结果记录。'), 'empty'));
     $(section + '-count').textContent = description;
     $(section + '-status').textContent =
       (rows.length > 200
-        ? `预览前 200 条，共 ${rows.length} 条；复制和导出包含全部`
-        : `共 ${rows.length} 条记录`) + '；点击表头选择或取消选择列，拖动边界调整列宽';
+        ? t`预览前 200 条，共 ${rows.length} 条；复制和导出包含全部`
+        : t`共 ${rows.length} 条记录`) + t('；点击表头选择或取消选择列，拖动边界调整列宽');
     panel.querySelectorAll('[data-copy],[data-export]').forEach((b) => (b.disabled = false));
     panel.querySelector('[data-copy-column]').disabled = true;
   }
   function invalidateRows() {
     result = null;
     $(section + '-result').className = 'empty';
-    $(section + '-result').textContent = '输入已更改，请重新计算。';
+    $(section + '-result').textContent = t('输入已更改，请重新计算。');
     $(section + '-count').textContent = '';
     $(section + '-status').textContent = '';
     $(section)
@@ -255,7 +256,7 @@ export function createResults(section) {
     const { rows, selectedColumns } = result,
       fields = FIELDS.filter((_, i) => selectedColumns.has(i));
     if (fields.length && (await copyText(serialize(rows, '\t', fields))))
-      message(section + '-message', `已复制 ${fields.length} 列。`, true);
+      message(section + '-message', t`已复制 ${fields.length} 列。`, true);
   });
   root.querySelectorAll('[data-copy]').forEach((button) =>
     button.addEventListener('click', async () => {
@@ -263,7 +264,7 @@ export function createResults(section) {
       if (await copyText(serialize(result.rows, sep)))
         message(
           section + '-message',
-          button.dataset.copy === 'csv' ? '已复制 CSV' : '已复制表格，可粘贴到表格软件',
+          button.dataset.copy === 'csv' ? t('已复制 CSV') : t('已复制表格，可粘贴到表格软件'),
           true,
         );
     }),
@@ -287,7 +288,8 @@ export function createResults(section) {
           .map((x) => String(x).padStart(2, '0'))
           .join('');
     a.href = url;
-    a.download = (section === 'batch' ? $('operation').value : '集合结果') + '_' + stamp + '.csv';
+    a.download =
+      (section === 'batch' ? $('operation').value : t('集合结果')) + '_' + stamp + '.csv';
     document.body.append(a);
     a.click();
     a.remove();

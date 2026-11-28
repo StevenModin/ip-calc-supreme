@@ -1,0 +1,101 @@
+name: Web checks and single-file release
+
+on:
+  push:
+    branches: ['**']
+    tags: ['web-v*']
+    paths:
+      - 'web/**'
+      - 'cli/**'
+      - 'tests/**'
+      - '.github/workflows/web.yml'
+  pull_request:
+    paths:
+      - 'web/**'
+      - 'cli/**'
+      - 'tests/**'
+      - '.github/workflows/web.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.node-version
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - uses: astral-sh/setup-uv@v6
+      - name: Verify Python and Web calculation parity
+        working-directory: .
+        run: |
+          uv sync --project cli --locked --no-dev
+          uv run --project cli --no-dev python -m unittest discover -s tests
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ip-calc-web
+          path: |
+            web/dist/ip-calc.zh-CN.html
+            web/dist/ip-calc.en.html
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/web-v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ip-calc-web
+          path: release
+      - name: Publish the offline HTML
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: gh release create "$TAG" release/ip-calc.zh-CN.html release/ip-calc.en.html --verify-tag --generate-notes --title "$TAG"
+
+  pages:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ip-calc-web
+          path: site
+      - name: Use Chinese as the default Pages entry
+        run: cp site/ip-calc.zh-CN.html site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - name: Deploy GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

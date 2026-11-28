@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vp dev",
-    "build": "vp build",
+    "build": "node scripts/build.mjs",
     "preview": "vp preview",
     "test": "vp test",
     "check": "vp check",

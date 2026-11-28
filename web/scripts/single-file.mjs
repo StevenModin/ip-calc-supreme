@@ -2,7 +2,7 @@
 import { minify } from 'html-minifier-terser';
 import { Script } from 'node:vm';
 
-export function compressSingleFile() {
+export function compressSingleFile(locale = 'zh-CN') {
   return {
     name: 'compress-offline-html',
     apply: 'build',
@@ -11,10 +11,10 @@ export function compressSingleFile() {
       order: 'post',
       async handler(_options, bundle) {
         const files = Object.keys(bundle);
-        if (files.length !== 1 || files[0] !== 'index.html') {
-          throw Error(`Expected only index.html, received: ${files.join(', ')}`);
+        if (files.length !== 1 || !files[0].endsWith('.html')) {
+          throw Error(`Expected one inlined HTML, received: ${files.join(', ')}`);
         }
-        const page = bundle['index.html'];
+        const page = bundle[files[0]];
         let html = String(page.source);
         const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi)];
         if (scripts.length !== 1 || /\bsrc\s*=/i.test(scripts[0][1]) || /<link\b/i.test(html)) {
@@ -27,7 +27,8 @@ export function compressSingleFile() {
           collapseWhitespace: true,
           conservativeCollapse: true,
           removeComments: true,
-          removeRedundantAttributes: true,
+          // Default attributes can still be required by CSS, e.g. input[type="text"].
+          removeRedundantAttributes: false,
           minifyCSS: { level: 2 },
           minifyJS: {
             ecma: 2022,
@@ -39,6 +40,10 @@ export function compressSingleFile() {
         const script = html.match(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/i);
         new Script(script[1]);
         page.source = html;
+        const filename = `ip-calc.${locale}.html`;
+        page.fileName = filename;
+        delete bundle[files[0]];
+        this.emitFile({ type: 'asset', fileName: filename, source: html });
       },
     },
   };

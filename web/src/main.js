@@ -1,9 +1,11 @@
+import { localizeDocument } from './i18n.js';
 import { initShell } from './ui.js';
 import { initSingle } from './single.js';
 import { initBatch } from './batch.js';
 import { initSets } from './sets.js';
 
 export function initApp() {
+  localizeDocument();
   initShell();
   initSingle();
   initBatch();

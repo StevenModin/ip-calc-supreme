@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { quantity, rowOf, fmt, merge } from './ip.js';
 import { documentEntries, warning, isSetName, evaluate, completionMatch } from './operations.js';
 import { importCsv } from './csv.js';
@@ -10,31 +11,31 @@ export function setCounts(items) {
 }
 export function summary(name, items) {
   const [ipv4, ipv6] = setCounts(items);
-  return `集合：${name}\n地址区间：${items.length} 个\nIPv4数量：${ipv4}\nIPv6数量：${ipv6}`;
+  return t`集合：${name}\n地址区间：${items.length} 个\nIPv4数量：${ipv4}\nIPv6数量：${ipv6}`;
 }
 
 export function initSets() {
   const state = { variables: new Map(), imported: null };
   const results = createResults('sets');
   function showSet(items, label) {
-    results.render(items.map(rowOf), `${items.length} 个区间`, summary(label, items));
+    results.render(items.map(rowOf), t`${items.length} 个区间`, summary(label, items));
   }
   function drawSets() {
     const list = $('sets-list');
     list.replaceChildren();
     if (!state.variables.size) {
-      list.append(element('p', '还没有保存集合。', 'hint'));
+      list.append(element('p', t('还没有保存集合。'), 'hint'));
       return;
     }
     for (const [name, items] of state.variables) {
       const item = element('div', undefined, 'set-item'),
         head = element('div', undefined, 'set-item-head'),
         actions = element('div', undefined, 'row');
-      const show = element('button', '查看', 'btn'),
-        del = element('button', '删除', 'btn danger');
+      const show = element('button', t('查看'), 'btn'),
+        del = element('button', t('删除'), 'btn danger');
       show.type = del.type = 'button';
-      show.setAttribute('aria-label', `查看集合 ${name}`);
-      del.setAttribute('aria-label', `删除集合 ${name}`);
+      show.setAttribute('aria-label', t`查看集合 ${name}`);
+      del.setAttribute('aria-label', t`删除集合 ${name}`);
       show.addEventListener('click', () => {
         showSet(items, name);
         message('sets-message', '');
@@ -42,12 +43,12 @@ export function initSets() {
       del.addEventListener('click', () => {
         state.variables.delete(name);
         drawSets();
-        message('sets-message', `已删除集合 ${name}。`, true);
+        message('sets-message', t`已删除集合 ${name}。`, true);
       });
       const title = element('div', undefined, 'set-item-title');
       title.append(
         element('span', name, 'set-name'),
-        element('span', `${items.length} 个地址区间`, 'set-intervals'),
+        element('span', t`${items.length} 个地址区间`, 'set-intervals'),
       );
       actions.append(show, del);
       head.append(title, actions);
@@ -55,7 +56,7 @@ export function initSets() {
       setCounts(items).forEach((value, index) => {
         const stat = element('div', undefined, 'set-stat');
         stat.append(
-          element('span', index ? 'IPv6 数量' : 'IPv4 数量', 'set-stat-label'),
+          element('span', index ? t('IPv6 数量') : t('IPv4 数量'), 'set-stat-label'),
           element('span', value, 'set-stat-value'),
         );
         stats.append(stat);
@@ -68,9 +69,9 @@ export function initSets() {
     const name = $(inputId).value.trim();
     if (!isSetName(name))
       throw Error(
-        '集合名称须以英文字母或下划线开头，后续只能包含英文字母、数字或下划线，且不能为 v',
+        t('集合名称须以英文字母或下划线开头，后续只能包含英文字母、数字或下划线，且不能为 v'),
       );
-    if (state.variables.has(name)) throw Error(`集合 ${name} 已存在，不能覆盖；请使用其他名称`);
+    if (state.variables.has(name)) throw Error(t`集合 ${name} 已存在，不能覆盖；请使用其他名称`);
     return name;
   }
   const expressionInput = $('expression'),
@@ -135,7 +136,7 @@ export function initSets() {
       completion.end = match.start + common.length;
       completion.value = expressionInput.value;
       completion.cursor = expressionInput.selectionStart;
-      completionHint.textContent = `候选：${match.candidates.join('、')}。继续按 Tab 依次选择，按 Esc 取消。`;
+      completionHint.textContent = t`候选：${match.candidates.join('、')}。继续按 Tab 依次选择，按 Esc 取消。`;
       completionHint.hidden = false;
       return;
     }
@@ -151,7 +152,7 @@ export function initSets() {
     completion.end = completion.start + candidate.length;
     completion.value = expressionInput.value;
     completion.cursor = expressionInput.selectionStart;
-    completionHint.textContent = `候选 ${completion.index + 1}/${completion.candidates.length}：${candidate}。继续按 Tab 选择，按 Esc 取消。`;
+    completionHint.textContent = t`候选 ${completion.index + 1}/${completion.candidates.length}：${candidate}。继续按 Tab 选择，按 Esc 取消。`;
   });
   $('set-input').addEventListener('input', () => (state.imported = null));
   $('set-file').addEventListener('change', (e) =>
@@ -166,11 +167,11 @@ export function initSets() {
               x.start === x.end ? fmt(x.start, x.v) : fmt(x.start, x.v) + '-' + fmt(x.end, x.v),
             )
             .join('\n');
-          message('sets-message', `已从 CSV 导入 ${items.length} 个精确区间，请保存集合。`, true);
+          message('sets-message', t`已从 CSV 导入 ${items.length} 个精确区间，请保存集合。`, true);
         } else {
           state.imported = null;
           $('set-input').value = text;
-          message('sets-message', '已导入 TXT，可编辑后保存。', true);
+          message('sets-message', t('已导入 TXT，可编辑后保存。'), true);
         }
       },
       'sets-message',
@@ -196,7 +197,7 @@ export function initSets() {
     try {
       const items = evaluate($('expression').value, state.variables);
       showSet(items, $('expression').value);
-      message('sets-message', '计算完成。', true);
+      message('sets-message', t('计算完成。'), true);
     } catch (err) {
       message('sets-message', err.message);
     }
@@ -212,7 +213,7 @@ export function initSets() {
       drawSets();
       showSet(items, name);
       message('sets-message', '');
-      message('expression-save-message', '已保存表达式结果：' + name, true);
+      message('expression-save-message', t('已保存表达式结果：') + name, true);
     } catch (err) {
       message('expression-save-message', err.message);
     }

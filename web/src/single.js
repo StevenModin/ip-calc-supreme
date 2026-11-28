@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { fmt, cover, cidrs, quantity, parse } from './ip.js';
 import { $, element, message, copyText } from './ui.js';
 
@@ -14,12 +15,12 @@ export function singleDetails(i, mode = i.v === 4 ? $('mode4').value : $('mode6'
     const covering = linkFor(c),
       contained = cidrs(i).map(linkFor);
     return [
-      ['输入范围', f(i.start) + '-' + f(i.end)],
-      ['起始IP', f(i.start)],
-      ['终止IP', f(i.end)],
-      ['总数', quantity(i.end - i.start + 1n, i.v)],
-      ['最小可覆盖它的CIDR网段', covering.text, [covering]],
-      ['包含的CIDR网段', contained.map((link) => link.text).join('\n'), contained],
+      [t('输入范围'), f(i.start) + '-' + f(i.end)],
+      [t('起始IP'), f(i.start)],
+      [t('终止IP'), f(i.end)],
+      [t('总数'), quantity(i.end - i.start + 1n, i.v)],
+      [t('最小可覆盖它的CIDR网段'), covering.text, [covering]],
+      [t('包含的CIDR网段'), contained.map((link) => link.text).join('\n'), contained],
     ];
   }
   const count = i.end - i.start + 1n,
@@ -27,17 +28,20 @@ export function singleDetails(i, mode = i.v === 4 ? $('mode4').value : $('mode6'
     host = i.range ? i.start : i.host;
   const rows = [
     ['CIDR', f(host) + '/' + c.prefix],
-    ['范围', f(i.start) + '-' + f(i.end)],
-    ['起始IP', f(i.start)],
-    ['终止IP', f(i.end)],
-    ['可用数/总数', quantity(usable, i.v) + ' / ' + quantity(count, i.v)],
-    ['网络地址', f(i.start)],
-    ['约定网关', f(i.start + (count === 1n ? 0n : 1n))],
+    [t('范围'), f(i.start) + '-' + f(i.end)],
+    [t('起始IP'), f(i.start)],
+    [t('终止IP'), f(i.end)],
+    [t('可用数/总数'), quantity(usable, i.v) + ' / ' + quantity(count, i.v)],
+    [t('网络地址'), f(i.start)],
+    [t('约定网关'), f(i.start + (count === 1n ? 0n : 1n))],
   ];
-  if (i.v === 4) rows.push(['广播地址', f(i.end)]);
+  if (i.v === 4) rows.push([t('广播地址'), f(i.end)]);
   if (i.v === 4) {
     const mask = (1n << BigInt(32 - c.prefix)) - 1n;
-    rows.push(['掩码', f(host) + ' ' + f(0xffffffffn ^ mask)], ['反掩码', f(host) + ' ' + f(mask)]);
+    rows.push(
+      [t('掩码'), f(host) + ' ' + f(0xffffffffn ^ mask)],
+      [t('反掩码'), f(host) + ' ' + f(mask)],
+    );
   }
   return rows;
 }
@@ -60,7 +64,7 @@ export function renderSingle(interval) {
         if (index) cell.append(document.createElement('br'));
         const anchor = element('a', link.text);
         anchor.href = '#';
-        anchor.setAttribute('aria-label', '查询 ' + link.query);
+        anchor.setAttribute('aria-label', t('查询 ') + link.query);
         anchor.addEventListener('click', (e) => {
           e.preventDefault();
           $('single-input').value = link.query;
@@ -69,11 +73,11 @@ export function renderSingle(interval) {
         cell.append(anchor);
       });
     } else cell.textContent = value;
-    const button = element('button', '复制', 'btn');
+    const button = element('button', t('复制'), 'btn');
     button.type = 'button';
-    button.setAttribute('aria-label', '复制' + label);
+    button.setAttribute('aria-label', t('复制') + label);
     button.addEventListener('click', async () => {
-      if (await copyText(value)) message('single-message', '已复制' + label, true);
+      if (await copyText(value)) message('single-message', t('已复制') + label, true);
     });
     action.append(button);
     tr.append(name, cell, action);
@@ -159,7 +163,7 @@ export function initSingle() {
       current = null;
       $('single-family').textContent = '';
       $('single-result').className = 'empty';
-      $('single-result').textContent = '输入地址后，结果会显示在这里。';
+      $('single-result').textContent = t('输入地址后，结果会显示在这里。');
       $('copy-single').disabled = true;
     } else {
       current = parse(query);
@@ -175,7 +179,7 @@ export function initSingle() {
     current = null;
     $('single-family').textContent = '';
     $('single-result').className = 'empty';
-    $('single-result').textContent = '输入地址后，结果会显示在这里。';
+    $('single-result').textContent = t('输入地址后，结果会显示在这里。');
     $('copy-single').disabled = true;
     $('single-back').disabled = true;
     message('single-message', '');
@@ -190,6 +194,6 @@ export function initSingle() {
           .join('\r\n'),
       ))
     )
-      message('single-message', '已复制全部结果', true);
+      message('single-message', t('已复制全部结果'), true);
   });
 }
