@@ -1,0 +1,28 @@
+{
+  "name": "ip-calc-web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "vp build",
+    "preview": "vp preview",
+    "test": "vp test",
+    "check": "vp check",
+    "format": "vp fmt . --write",
+    "format:check": "vp fmt --check"
+  },
+  "devDependencies": {
+    "html-minifier-terser": "7.2.0",
+    "jsdom": "31.0.1",
+    "vite-plugin-singlefile": "2.3.4",
+    "vite-plus": "1.8.0"
+  },
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
+    "vitest": "5.1.1"
+  },
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  }
+}

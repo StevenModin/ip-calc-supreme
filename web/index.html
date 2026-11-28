@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>网络计算器</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+
+  <body>
+    <header>
+      <div class="inner">
+        <div class="brand">
+          <div class="mark" aria-hidden="true">IP</div>
+          <div>
+            <h1>网络计算器</h1>
+            <p>IPv4 / IPv6 地址与集合工作台</p>
+          </div>
+        </div>
+        <div class="header-meta">
+          <span class="offline">本地运行 · 数据不会上传</span
+          ><span class="credit">designed by StevenModin</span>
+        </div>
+      </div>
+    </header>
+    <main>
+      <nav class="tabs" aria-label="功能">
+        <button type="button" data-tab="single" aria-selected="true">单条查询</button
+        ><button type="button" data-tab="batch" aria-selected="false">批量处理</button
+        ><button type="button" data-tab="sets" aria-selected="false">集合运算</button>
+      </nav>
+      <section id="single" class="tab">
+        <div class="layout">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>输入地址</h3>
+            </div>
+            <div class="panel-body">
+              <form id="single-form">
+                <div class="field">
+                  <label for="single-input">IP、网段或地址范围</label
+                  ><input
+                    class="mono"
+                    id="single-input"
+                    type="text"
+                    placeholder="输入 IP、网段或地址范围"
+                    autocomplete="off"
+                    required
+                  />
+                </div>
+                <div class="row">
+                  <button class="btn primary" type="submit">查询</button
+                  ><button class="btn" type="button" id="single-clear">清空</button>
+                </div>
+              </form>
+              <p class="hint">
+                支持 IPv4 / IPv6、CIDR、IPv4 掩码与反掩码，以及包含首尾地址的范围。
+              </p>
+            </div>
+            <div class="help">
+              输入示例：<br />
+              <code>10.1.1.1/24</code><br />
+              <code>10.1.1.1-10.1.2.255</code><br />
+              <code>10.1.1.1-255 (同C段可缩写)</code><br />
+              <code>10.1.1.1 255.255.255.0</code><br />
+              <code>10.1.1.1 0.0.0.255 inv</code><br />
+              <code>2001:db8::1/64</code><br />
+              <code>2001:db8::1-2001:db8::ffff</code>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>查询结果<span id="single-family" class="single-family"></span></h3>
+              <div class="row">
+                <label for="mode4" class="hidden">IPv4 显示格式</label
+                ><select id="mode4" aria-label="IPv4 显示格式">
+                  <option value="dec">IPv4 十进制</option>
+                  <option value="bin">IPv4 二进制</option>
+                  <option value="hex">IPv4 十六进制</option></select
+                ><label for="mode6" class="hidden">IPv6 显示格式</label
+                ><select id="mode6" aria-label="IPv6 显示格式">
+                  <option value="hex">IPv6 缩写</option>
+                  <option value="full">IPv6 全展开</option>
+                  <option value="bin">IPv6 二进制</option>
+                </select>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div id="single-message" class="message" role="status"></div>
+              <div id="single-result" class="empty">
+                <span class="empty-symbol">⌁</span>输入地址后，结果会显示在这里。
+              </div>
+            </div>
+            <div class="tools">
+              <button class="btn" id="single-back" type="button" disabled>返回上一条</button
+              ><button class="btn" id="copy-single" type="button" disabled>复制全部结果</button>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="batch" class="tab" hidden>
+        <div class="layout">
+          <div class="panel">
+            <div class="panel-head">
+              <h3>批量输入</h3>
+            </div>
+            <div class="panel-body">
+              <div class="field">
+                <label for="operation">操作</label
+                ><select id="operation" aria-describedby="batch-operation-hint">
+                  <option value="query">逐条查询</option>
+                  <option value="union">并集 · 合并地址</option>
+                  <option value="intersect">交集 · 共同地址</option>
+                  <option value="diff">差集 · A 减 B</option>
+                </select>
+                <p id="batch-operation-hint" class="hint">
+                  按输入顺序查询，保留重复项；无效行在原位置显示原因。
+                </p>
+              </div>
+              <div class="field">
+                <label id="batch-a-label" for="batch-input">地址列表</label
+                ><textarea
+                  id="batch-input"
+                  spellcheck="false"
+                  aria-describedby="batch-hint"
+                  placeholder="每行粘贴一条地址或网段"
+                ></textarea>
+                <p id="batch-hint" class="hint">每行一条，支持空行和 # 注释。</p>
+                <label class="btn file-label"
+                  ><span id="batch-file-label">导入 TXT</span
+                  ><input id="batch-file" type="file" accept=".txt,text/plain"
+                /></label>
+              </div>
+              <div id="batch-b-field" class="field" hidden>
+                <label for="batch-b-input">B 集合</label
+                ><textarea
+                  id="batch-b-input"
+                  spellcheck="false"
+                  aria-describedby="batch-b-hint"
+                  placeholder="每行粘贴一条 B 集合地址或网段"
+                ></textarea>
+                <p id="batch-b-hint" class="hint">每行一条，支持空行和 # 注释。</p>
+                <label class="btn file-label"
+                  >导入 B 集合 TXT<input id="batch-b-file" type="file" accept=".txt,text/plain"
+                /></label>
+              </div>
+              <div class="row">
+                <button class="btn primary" id="batch-run" type="button">开始查询</button
+                ><button class="btn" id="batch-clear" type="button">清空输入</button>
+              </div>
+            </div>
+            <details class="help">
+              <summary>输入格式与结果说明</summary>
+              <p>输入示例：</p>
+              <code>10.1.1.1/24</code><br />
+              <code>10.1.1.1-10.1.2.255</code><br />
+              <code>10.1.1.1-255 (同C段可缩写)</code><br />
+              <code>10.1.1.1 255.255.255.0</code><br />
+              <code>10.1.1.1 0.0.0.255 inv</code><br />
+              <code>2001:db8::1/64</code><br />
+              <code>2001:db8::1-2001:db8::ffff</code>
+              <p>
+                范围包含首尾；IPv6 不支持 zone
+                ID。掩码和反掩码必须连续。集合运算包含网络地址和广播地址，IPv4、IPv6 分别计算。
+              </p>
+              <p>
+                非 CIDR
+                范围的最小覆盖网段可能包含额外地址；“包含的CIDR网段”精确覆盖原范围。结果表尾包含警告；运行汇总显示在表格上方，导出
+                CSV 时附在表尾。
+              </p>
+            </details>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>批量结果</h3>
+              <span id="batch-count" class="hint"></span>
+            </div>
+            <div id="batch-message" class="message" role="status" style="margin: 14px 20px 0"></div>
+            <div id="batch-result" class="empty">
+              <span class="empty-symbol">▦</span>计算结果将以表格展示。
+            </div>
+            <div class="tools">
+              <button class="btn" data-copy-column type="button" disabled>复制选中列</button
+              ><button class="btn" data-copy="table" type="button" disabled>复制表格</button
+              ><button class="btn" data-copy="csv" type="button" disabled>复制 CSV</button
+              ><button class="btn primary" data-export type="button" disabled>导出 CSV</button
+              ><span class="status" id="batch-status"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="sets" class="tab" hidden>
+        <div class="layout">
+          <div>
+            <div class="panel">
+              <div class="panel-head">
+                <h3>定义集合</h3>
+              </div>
+              <div class="panel-body">
+                <div class="field">
+                  <label for="set-name">集合名称</label
+                  ><input id="set-name" type="text" placeholder="例如 office 或 office_1" />
+                </div>
+                <div class="field">
+                  <label for="set-input">地址列表</label
+                  ><textarea
+                    id="set-input"
+                    spellcheck="false"
+                    placeholder="每行一条地址；也可导入 TXT 或本工具的 CSV"
+                  ></textarea>
+                </div>
+                <div class="row">
+                  <button class="btn primary" type="button" id="set-save">保存集合</button
+                  ><label class="btn file-label"
+                    >导入 TXT / CSV<input
+                      id="set-file"
+                      type="file"
+                      accept=".txt,.csv,text/plain,text/csv"
+                  /></label>
+                </div>
+                <p class="hint">
+                  名称以英文字母或下划线开头，可包含英文字母、数字和下划线；v
+                  为运算符。已保存的集合不可覆盖；空列表可保存为空集，集合仅保留在当前页面会话。
+                </p>
+              </div>
+            </div>
+            <div class="panel" style="margin-top: 20px">
+              <div class="panel-head">
+                <h3>已保存集合</h3>
+              </div>
+              <div class="panel-body">
+                <div id="sets-list" class="sets-list"></div>
+                <div class="field">
+                  <label for="expression">集合表达式</label
+                  ><input
+                    id="expression"
+                    class="mono"
+                    type="text"
+                    placeholder="例如 A v (B ^ C) - D"
+                    aria-describedby="expression-completion expression-hint"
+                    autocomplete="off"
+                  />
+                  <p id="expression-completion" class="hint" role="status" hidden></p>
+                </div>
+                <div class="expression-save">
+                  <button class="btn primary" type="button" id="set-calc">计算表达式</button
+                  ><button class="btn" type="button" id="set-save-expression">将结果保存为</button
+                  ><input
+                    id="expression-set-name"
+                    type="text"
+                    aria-label="表达式结果的新集合名称"
+                    placeholder="新集合名称"
+                    autocomplete="off"
+                  />
+                </div>
+                <p id="expression-save-message" class="message" role="status"></p>
+                <p id="expression-hint" class="hint">
+                  输入集合名称时按 Tab 补全；运算符 v、^、- 两侧须有空格。优先级：括号 &gt; ^ &gt; -
+                  &gt; v；差集严格按左减右。
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="panel-head">
+              <h3>集合结果</h3>
+              <span class="hint" id="sets-count"></span>
+            </div>
+            <div id="sets-message" class="message" role="status" style="margin: 14px 20px 0"></div>
+            <div id="sets-result" class="empty">
+              <span class="empty-symbol">∪</span>选择集合或计算表达式后显示结果。
+            </div>
+            <div class="tools">
+              <button class="btn" data-copy-column type="button" disabled>复制选中列</button
+              ><button class="btn" data-copy="table" type="button" disabled>复制表格</button
+              ><button class="btn" data-copy="csv" type="button" disabled>复制 CSV</button
+              ><button class="btn primary" data-export type="button" disabled>导出 CSV</button
+              ><span class="status" id="sets-status"></span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div id="fallback" class="copy-fallback" hidden>
+      <div>
+        <h3>手动复制</h3>
+        <p>浏览器未允许写入剪贴板，请选择以下内容并按 Ctrl+C。</p>
+        <textarea id="fallback-text" readonly></textarea>
+        <div class="row"><button class="btn" type="button" id="fallback-close">关闭</button></div>
+      </div>
+    </div>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

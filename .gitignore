@@ -13,3 +13,8 @@ wheels/
 .ruff_cache/
 .tmp/
 .uv-cache/
+
+# Web dependencies
+node_modules/
+.vite/
+.vite-plus/
